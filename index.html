@@ -3,268 +3,74 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>NBA Raw Run — Fair Play Basketball</title>
+  <title>NBA Raw Run 3D — Fair Play Basketball</title>
   <style>
     :root {
-      --bg: #0d1117;
-      --panel: #161b22;
-      --panel-2: #1f2630;
-      --accent: #f97316;
-      --blue: #3b82f6;
-      --green: #22c55e;
-      --red: #ef4444;
-      --text: #f3f4f6;
-      --muted: #9ca3af;
-      --border: #2d333b;
+      --bg:#0d1117; --panel:#161b22; --panel-2:#1f2630; --accent:#f97316;
+      --blue:#3b82f6; --green:#22c55e; --red:#ef4444; --text:#f3f4f6;
+      --muted:#9ca3af; --border:#2d333b;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    * { box-sizing:border-box; margin:0; padding:0; }
     body {
-      background: var(--bg);
-      color: var(--text);
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      padding: 14px;
+      min-height:100vh; padding:10px; display:flex; flex-direction:column;
+      align-items:center; background:var(--bg); color:var(--text);
+      font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
     }
-    header {
-      width: 100%;
-      max-width: 1080px;
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 12px;
+    header,.view,#graceBanner { width:100%; max-width:1120px; }
+    header { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:8px; }
+    .brand { font-weight:900; font-size:1.35rem; letter-spacing:.8px; text-transform:uppercase; }
+    .brand span,.card h2 { color:var(--accent); }
+    .nav-tabs,.modes { display:flex; gap:6px; flex-wrap:wrap; }
+    button { cursor:pointer; }
+    .tab-btn,.mode-btn,.btn {
+      border:1px solid var(--border); border-radius:8px; padding:6px 12px;
+      font-weight:700; color:var(--text); background:var(--panel-2);
     }
-    .brand {
-      font-weight: 900;
-      font-size: 1.4rem;
-      letter-spacing: 0.8px;
-      text-transform: uppercase;
-    }
-    .brand span { color: var(--accent); }
-    .nav-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
-    .tab-btn {
-      background: var(--panel);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 7px 14px;
-      font-weight: 700;
-      font-size: 0.85rem;
-      cursor: pointer;
-    }
-    .tab-btn.active {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: #fff;
-    }
-    .badge {
-      background: #1f2937;
-      border: 1px solid #374151;
-      padding: 5px 12px;
-      border-radius: 999px;
-      font-size: 0.76rem;
-      color: var(--green);
-      font-weight: 700;
-    }
-    .view {
-      display: none;
-      width: 100%;
-      max-width: 1080px;
-    }
-    .view.active { display: block; }
-
-    /* PLAY VIEW */
-    .mode-bar {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px 14px;
-      margin-bottom: 10px;
-    }
-    .modes { display: flex; gap: 6px; flex-wrap: wrap; }
-    .mode-btn {
-      background: var(--panel-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 6px 12px;
-      font-weight: 700;
-      font-size: 0.82rem;
-      cursor: pointer;
-    }
-    .mode-btn.active {
-      background: var(--blue);
-      border-color: var(--blue);
-      color: #fff;
-    }
-    .hud-score { font-size: 1.3rem; font-weight: 800; }
-    .hud-score .home { color: var(--accent); }
-    .hud-score .away { color: #60a5fa; }
-    .hud-meta { font-size: 0.84rem; color: var(--muted); }
-    .hud-meta strong { color: var(--text); }
-    .btn {
-      background: var(--green);
-      color: #052e16;
-      border: none;
-      border-radius: 8px;
-      padding: 7px 14px;
-      font-weight: 800;
-      cursor: pointer;
-      font-size: 0.84rem;
-    }
-    .btn.secondary {
-      background: var(--panel-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-    }
-    .btn.danger {
-      background: rgba(239, 68, 68, 0.15);
-      color: #fca5a5;
-      border: 1px solid #ef4444;
-    }
-    canvas {
-      border: 3px solid var(--border);
-      border-radius: 12px;
-      max-width: 100%;
-      height: auto;
-      display: block;
-      margin: 0 auto;
-      background: #c88a4b;
-    }
-    #status {
-      margin-top: 8px;
-      text-align: center;
-      min-height: 22px;
-      font-size: 0.95rem;
-      font-weight: 700;
-      color: var(--green);
-    }
-    .controls {
-      margin-top: 10px;
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px 16px;
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      gap: 10px;
-      font-size: 0.83rem;
-      color: var(--muted);
-    }
-    .controls strong { color: var(--text); }
-
-    /* CARDS / BUILDER / FAIR PLAY */
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
-      gap: 14px;
-    }
-    .card {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 16px;
-    }
-    .card h2 {
-      font-size: 1.05rem;
-      margin-bottom: 10px;
-      color: var(--accent);
-    }
-    label {
-      display: block;
-      font-size: 0.82rem;
-      color: var(--muted);
-      margin-top: 10px;
-      margin-bottom: 4px;
-    }
-    input, select {
-      width: 100%;
-      background: var(--panel-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 8px 10px;
-      font-size: 0.9rem;
-    }
-    .stat-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 8px 0;
-      border-bottom: 1px solid var(--border);
-      font-size: 0.88rem;
-    }
-    .stat-row:last-child { border-bottom: none; }
-    .stat-val { font-weight: 800; color: var(--green); margin: 0 10px; }
-    .log-item {
-      background: var(--panel-2);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 10px 12px;
-      margin-bottom: 8px;
-      font-size: 0.84rem;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-    }
-    .code-box {
-      background: #090d13;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 10px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 0.78rem;
-      color: #93c5fd;
-      overflow-x: auto;
-      white-space: pre;
-      margin-top: 8px;
-    }
-    #graceBanner {
-      display: none;
-      width: 100%;
-      max-width: 1080px;
-      background: rgba(249, 115, 22, 0.16);
-      border: 1px solid var(--accent);
-      color: #fed7aa;
-      border-radius: 10px;
-      padding: 10px 14px;
-      margin-bottom: 10px;
-      font-weight: 700;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-    }
-    #graceBanner.show { display: flex; }
+    .tab-btn.active { background:var(--accent); border-color:var(--accent); }
+    .badge { border:1px solid #374151; background:#1f2937; border-radius:999px; padding:5px 12px; color:var(--green); font-size:.76rem; font-weight:700; }
+    .view { display:none; }
+    .view.active { display:block; }
+    .mode-bar { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; padding:8px 14px; margin-bottom:8px; background:var(--panel); border:1px solid var(--border); border-radius:10px; }
+    .mode-btn { font-size:.8rem; }
+    .mode-btn.active { background:var(--blue); border-color:var(--blue); }
+    .hud-score { font-size:1.25rem; font-weight:800; }
+    .home { color:var(--accent); } .away { color:#60a5fa; }
+    .hud-meta { color:var(--muted); font-size:.82rem; } .hud-meta strong { color:var(--text); }
+    .btn { border:0; background:var(--green); color:#052e16; font-size:.82rem; }
+    .btn.secondary { color:var(--text); background:var(--panel-2); border:1px solid var(--border); }
+    #viewportWrap { position:relative; height:540px; overflow:hidden; background:#090d14; border:3px solid var(--border); border-radius:12px; }
+    #viewportWrap canvas { width:100%; height:100%; display:block; }
+    #meterBox { display:none; position:absolute; z-index:1; bottom:52px; left:50%; transform:translateX(-50%); width:240px; height:22px; overflow:hidden; background:rgba(17,24,39,.9); border:2px solid white; border-radius:999px; }
+    #meterBox.show { display:block; }
+    #meterZone { position:absolute; top:0; bottom:0; background:var(--green); opacity:.9; }
+    #meterNeedle { position:absolute; top:0; bottom:0; width:6px; background:white; box-shadow:0 0 8px white; }
+    #status { min-height:22px; margin-top:8px; color:var(--green); text-align:center; font-size:.95rem; font-weight:700; }
+    .controls { display:flex; flex-wrap:wrap; justify-content:space-between; gap:10px; margin-top:8px; padding:9px 16px; color:var(--muted); background:var(--panel); border:1px solid var(--border); border-radius:10px; font-size:.82rem; }
+    .controls strong { color:var(--text); }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(290px,1fr)); gap:14px; }
+    .card { padding:16px; background:var(--panel); border:1px solid var(--border); border-radius:12px; }
+    .card h2 { margin-bottom:10px; font-size:1.05rem; }
+    label { display:block; margin:10px 0 4px; color:var(--muted); font-size:.82rem; }
+    input,select { width:100%; padding:8px 10px; color:var(--text); background:var(--panel-2); border:1px solid var(--border); border-radius:8px; font-size:.9rem; }
+    .stat-row,.log-item { display:flex; justify-content:space-between; align-items:center; gap:10px; padding:8px 0; border-bottom:1px solid var(--border); font-size:.88rem; }
+    .stat-val { margin:0 10px; color:var(--green); font-weight:800; }
+    .log-item { margin-bottom:8px; padding:10px 12px; background:var(--panel-2); border:1px solid var(--border); border-radius:8px; }
+    #graceBanner { display:none; justify-content:space-between; align-items:center; gap:10px; margin-bottom:8px; padding:10px 14px; color:#fed7aa; background:rgba(249,115,22,.16); border:1px solid var(--accent); border-radius:10px; font-weight:700; }
+    #graceBanner.show { display:flex; }
+    @media(max-width:600px) { #viewportWrap { height:58vh; min-height:360px; } }
   </style>
 </head>
 <body>
   <header>
-    <div class="brand">NBA <span>RAW RUN</span></div>
+    <div class="brand">NBA <span>RAW RUN 3D</span></div>
     <div class="nav-tabs">
       <button class="tab-btn active" data-tab="playView">Play Court</button>
       <button class="tab-btn" data-tab="buildView">Build &amp; Jumper</button>
-      <button class="tab-btn" data-tab="fairView">Fair Play &amp; Online</button>
+      <button class="tab-btn" data-tab="fairView">Fair Play &amp; Log</button>
     </div>
-    <div class="badge">Zero Pay-to-Win • 60s Reconnect Grace</div>
+    <div class="badge" id="padBadge">Xbox Controller Ready • Zero Pay-to-Win</div>
   </header>
-
-  <div id="graceBanner">
-    <span>Connection hiccup simulated! Game paused — <strong id="graceTime">60</strong>s left to reconnect with ZERO ban or loss.</span>
-    <button class="btn" id="reconnectBtn">Reconnect Now</button>
-  </div>
-
-  <!-- PLAY VIEW -->
+  <div id="graceBanner"><span>Connection hiccup simulated! Game paused — <strong id="graceTime">60</strong>s left to reconnect with ZERO ban or loss.</span><button class="btn" id="reconnectBtn">Reconnect Now</button></div>
   <section id="playView" class="view active">
     <div class="mode-bar">
       <div class="modes">
@@ -272,927 +78,328 @@
         <button class="mode-btn" data-mode="full1v1">Full Court 1v1</button>
         <button class="mode-btn" data-mode="rec5v5">5v5 Rec</button>
       </div>
-      <div class="hud-score">
-        <span class="home">HOME: <span id="pScore">0</span></span>
-        &nbsp;—&nbsp;
-        <span class="away">AWAY: <span id="cScore">0</span></span>
-      </div>
-      <div class="hud-meta">
-        Poss: <strong id="poss">HOME</strong> |
-        Shot Clock: <strong id="shotClock">24</strong>s |
-        XP: <strong id="xpDisplay">150</strong>
-      </div>
-      <div style="display:flex; gap:6px;">
-        <button class="btn secondary" id="simDropBtn">Test Drop Grace</button>
-        <button class="btn" id="resetBtn">New Game</button>
-      </div>
+      <div class="hud-score"><span class="home">HOME: <span id="pScore">0</span></span> — <span class="away">AWAY: <span id="cScore">0</span></span></div>
+      <div class="hud-meta">Poss: <strong id="poss">HOME</strong> | Clock: <strong id="shotClock">24</strong>s | XP: <strong id="xpDisplay">150</strong></div>
+      <div style="display:flex;gap:6px"><button class="btn secondary" id="simDropBtn">Test Drop Grace</button><button class="btn" id="resetBtn">New Game</button></div>
     </div>
-
-    <canvas id="court" width="1024" height="540"></canvas>
-    <div id="status">Welcome to NBA Raw Run! WASD to move • Hold SPACE to shoot • SHIFT Crossover • F Pass (5v5)</div>
-
+    <div id="viewportWrap"><div id="meterBox"><div id="meterZone"></div><div id="meterNeedle"></div></div></div>
+    <div id="status">You are the ORANGE player with the GREEN floor ring! Xbox: Left Stick Move • Hold X Shoot • RB Crossover</div>
     <div class="controls">
-      <div><strong>Move:</strong> WASD / Arrows</div>
-      <div><strong>Shoot:</strong> Hold &amp; Release SPACE</div>
-      <div><strong>Crossover:</strong> SHIFT</div>
-      <div><strong>Pass (5v5 Rec):</strong> F</div>
-      <div><strong>Steal / Switch:</strong> E</div>
+      <div><strong>Move:</strong> Left Stick / WASD</div><div><strong>Shoot:</strong> Hold &amp; Release X / SPACE</div>
+      <div><strong>Crossover:</strong> RB / SHIFT</div><div><strong>Pass (5v5):</strong> A / F</div><div><strong>Steal / Switch:</strong> B / E</div>
     </div>
   </section>
-
-  <!-- BUILDER & JUMPER VIEW -->
-  <section id="buildView" class="view">
-    <div class="grid">
-      <div class="card">
-        <h2>Player Build ("The One" Style)</h2>
-        <label>Player Name</label>
-        <input id="pName" type="text" value="RawRun_PG" />
-        <label>Archetype Icon</label>
-        <select id="archetype">
-          <option value="sharpshooter">Sharpshooter (+3PT, Smooth Cue)</option>
-          <option value="slasher">Slasher (+Speed, Finishing)</option>
-          <option value="playmaker">Playmaker (+Handles, Ankle Breakers)</option>
-          <option value="lockdown">Lockdown (+Steal, Defense)</option>
-        </select>
-        <label>Height</label>
-        <select id="height">
-          <option value="6'6">6'6" Guard</option>
-          <option value="6'8">6'8" Wing</option>
-          <option value="6'9">6'9" Forward</option>
-          <option value="7'0">7'0" Stretch Big</option>
-        </select>
-        <label>Shot Cue &amp; Speed</label>
-        <div style="display:flex; gap:8px;">
-          <select id="shotCue">
-            <option value="push">Push Cue</option>
-            <option value="release">Release Cue</option>
-            <option value="jump">Jump Cue</option>
-          </select>
-          <select id="shotSpeed">
-            <option value="2">2/4 Smooth</option>
-            <option value="3" selected>3/4 Quick</option>
-            <option value="4">4/4 Ultra</option>
-          </select>
-        </div>
-        <label style="display:flex; align-items:center; gap:8px; margin-top:12px; color:var(--text);">
-          <input id="meterToggle" type="checkbox" checked style="width:auto;" />
-          Show Shot Meter on Court
-        </label>
-      </div>
-
-      <div class="card">
-        <h2>Pure-Grind Attribute Upgrades</h2>
-        <p style="font-size:0.82rem; color:var(--muted); margin-bottom:10px;">
-          Available XP: <strong style="color:var(--green);" id="builderXP">150</strong>
-          &nbsp;•&nbsp; Cost: <strong>50 XP</strong> per +2 rating (Zero Cash Shop)
-        </p>
-        <div id="attrList"></div>
-      </div>
+  <section id="buildView" class="view"><div class="grid">
+    <div class="card">
+      <h2>Player Build ("The One" Style)</h2>
+      <label>Player Name</label><input id="pName" value="RawRun_PG" />
+      <label>Archetype Icon</label><select id="archetype"><option value="sharpshooter">Sharpshooter</option><option value="slasher">Slasher</option><option value="playmaker">Playmaker</option><option value="lockdown">Lockdown</option></select>
+      <label>Shot Cue &amp; Speed</label><div style="display:flex;gap:8px"><select id="shotCue"><option value="push">Push Cue</option><option value="release">Release Cue</option><option value="jump">Jump Cue</option></select><select id="shotSpeed"><option value="2">2/4 Smooth</option><option value="3">3/4 Quick</option><option value="4">4/4 Ultra</option></select></div>
+      <label style="display:flex;align-items:center;gap:8px;color:var(--text)"><input id="meterToggle" type="checkbox" checked style="width:auto" /> Show Shot Meter Overlay</label>
     </div>
-  </section>
+    <div class="card"><h2>Pure-Grind Attribute Upgrades</h2><p style="font-size:.82rem;color:var(--muted);margin-bottom:10px">Available XP: <strong style="color:var(--green)" id="builderXP">150</strong> • Cost: <strong>50 XP</strong> per +2 rating</p><div id="attrList"></div></div>
+  </div></section>
+  <section id="fairView" class="view"><div class="grid">
+    <div class="card"><h2>Fair Play Match History</h2><p style="font-size:.82rem;color:var(--muted);margin-bottom:10px">Every finished match logs a transparent Match ID. No silent automated bans.</p><div id="matchLog"></div></div>
+    <div class="card"><h2>Save &amp; Reset</h2><p style="font-size:.84rem;color:var(--muted);margin-bottom:12px">XP, builds, and match history persist locally on this device.</p><button class="btn secondary" style="width:100%" id="clearSaveBtn">Reset Local Save Data</button></div>
+  </div></section>
+  <script type="module">
+    import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 
-  <!-- FAIR PLAY & ONLINE VIEW -->
-  <section id="fairView" class="view">
-    <div class="grid">
-      <div class="card">
-        <h2>Fair Play Match History</h2>
-        <p style="font-size:0.82rem; color:var(--muted); margin-bottom:10px;">
-          Every match logs a transparent ID. No silent automated 120-minute bans.
-        </p>
-        <div id="matchLog"></div>
-      </div>
-
-      <div class="card">
-        <h2>Firestore Online Room Hook</h2>
-        <p style="font-size:0.82rem; color:var(--muted);">
-          Ready for your GitHub Pages + Firebase Firestore live rooms (`rooms/{roomId}`). Paste your Firebase config below when you connect online matchmaking:
-        </p>
-        <div class="code-box">const firebaseConfig = {
-  apiKey: "YOUR_API_KEY",
-  authDomain: "YOUR_PROJECT.firebaseapp.com",
-  projectId: "YOUR_PROJECT_ID"
-};
-// Disconnect Grace Policy:
-// status: "reconnecting", graceExpiresAt: Date.now() + 60000</div>
-        <button class="btn secondary" style="margin-top:10px; width:100%;" id="clearSaveBtn">Reset Local Save Data</button>
-      </div>
-    </div>
-  </section>
-
-  <script>
-    // ---------- PERSISTENT SAVE ----------
-    const SAVE_KEY = 'nba_raw_run_v1';
-    const defaultProfile = {
-      name: 'RawRun_PG',
-      archetype: 'sharpshooter',
-      height: "6'8",
-      shotCue: 'push',
-      shotSpeed: 3,
-      showMeter: true,
-      xp: 150,
-      stats: {
-        threePt: 85,
-        speed: 80,
-        handles: 82,
-        defense: 78
-      },
-      matches: []
-    };
-
-    let profile = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null') || structuredClone(defaultProfile);
-
-    function saveProfile() {
+    const SAVE_KEY = 'nba_raw_run_3d_v1';
+    const initialProfile = { name:'RawRun_PG', archetype:'sharpshooter', shotCue:'push', shotSpeed:3, showMeter:true, xp:150, stats:{threePt:86,speed:82,handles:84,defense:78}, matches:[] };
+    let profile = { ...initialProfile, ...(JSON.parse(localStorage.getItem(SAVE_KEY) || 'null') || {}) };
+    profile.stats = { ...initialProfile.stats, ...(profile.stats || {}) };
+    profile.matches = profile.matches || [];
+    const $ = id => document.getElementById(id);
+    const saveProfile = () => {
       localStorage.setItem(SAVE_KEY, JSON.stringify(profile));
-      document.getElementById('xpDisplay').textContent = profile.xp;
-      document.getElementById('builderXP').textContent = profile.xp;
-    }
-
-    // ---------- TABS ----------
-    document.querySelectorAll('.tab-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-        document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
-        btn.classList.add('active');
-        document.getElementById(btn.dataset.tab).classList.add('active');
-        if (btn.dataset.tab === 'buildView') renderBuilder();
-        if (btn.dataset.tab === 'fairView') renderMatchLog();
-      });
-    });
-
-    // ---------- BUILDER UI ----------
+      $('xpDisplay').textContent = profile.xp;
+      $('builderXP').textContent = profile.xp;
+    };
+    const showMsg = text => { $('status').textContent = text; };
+    document.querySelectorAll('.tab-btn').forEach(btn => btn.addEventListener('click', () => {
+      document.querySelectorAll('.tab-btn,.view').forEach(el => el.classList.remove('active'));
+      btn.classList.add('active'); $(btn.dataset.tab).classList.add('active');
+      if (btn.dataset.tab === 'buildView') renderBuilder();
+      if (btn.dataset.tab === 'fairView') renderMatchLog();
+      resizeRenderer();
+    }));
     function renderBuilder() {
-      document.getElementById('pName').value = profile.name;
-      document.getElementById('archetype').value = profile.archetype;
-      document.getElementById('height').value = profile.height;
-      document.getElementById('shotCue').value = profile.shotCue;
-      document.getElementById('shotSpeed').value = String(profile.shotSpeed);
-      document.getElementById('meterToggle').checked = profile.showMeter;
-      document.getElementById('builderXP').textContent = profile.xp;
-
-      const list = document.getElementById('attrList');
-      list.innerHTML = '';
-      const labels = {
-        threePt: 'Three-Point Shot',
-        speed: 'Speed / Agility',
-        handles: 'Ball Handle',
-        defense: 'Perimeter Defense'
-      };
-      Object.entries(labels).forEach(([key, label]) => {
-        const val = profile.stats[key];
-        const row = document.createElement('div');
-        row.className = 'stat-row';
-        row.innerHTML = `
-          <span>${label}</span>
-          <div>
-            <span class="stat-val">${val} / 95</span>
-            <button class="btn" data-upgrade="${key}" ${profile.xp < 50 || val >= 95 ? 'disabled style="opacity:0.4;cursor:not-allowed;"' : ''}>+2 (50 XP)</button>
-          </div>
-        `;
-        list.appendChild(row);
-      });
-
-      list.querySelectorAll('[data-upgrade]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const k = btn.dataset.upgrade;
-          if (profile.xp >= 50 && profile.stats[k] < 95) {
-            profile.xp -= 50;
-            profile.stats[k] = Math.min(95, profile.stats[k] + 2);
-            saveProfile();
-            renderBuilder();
-            showMsg(`Upgraded ${labels[k]} to ${profile.stats[k]}!`);
-          }
+      $('pName').value = profile.name; $('archetype').value = profile.archetype;
+      $('shotCue').value = profile.shotCue; $('shotSpeed').value = String(profile.shotSpeed);
+      $('meterToggle').checked = profile.showMeter; $('builderXP').textContent = profile.xp;
+      const labels = {threePt:'Three-Point Shot',speed:'Speed / Agility',handles:'Ball Handle',defense:'Perimeter Defense'};
+      $('attrList').replaceChildren();
+      Object.entries(labels).forEach(([key,label]) => {
+        const row = document.createElement('div'); row.className = 'stat-row';
+        row.innerHTML = `<span>${label}</span><div><span class="stat-val">${profile.stats[key]} / 95</span><button class="btn" ${profile.xp < 50 || profile.stats[key] >= 95 ? 'disabled' : ''}>+2 (50 XP)</button></div>`;
+        row.querySelector('button').addEventListener('click', () => {
+          if (profile.xp < 50 || profile.stats[key] >= 95) return;
+          profile.xp -= 50; profile.stats[key] = Math.min(95, profile.stats[key] + 2);
+          saveProfile(); renderBuilder(); showMsg(`Upgraded ${label} to ${profile.stats[key]}!`);
         });
+        $('attrList').append(row);
       });
     }
-
-    ['pName', 'archetype', 'height', 'shotCue', 'shotSpeed', 'meterToggle'].forEach(id => {
-      document.getElementById(id).addEventListener('change', () => {
-        profile.name = document.getElementById('pName').value || 'RawRun_PG';
-        profile.archetype = document.getElementById('archetype').value;
-        profile.height = document.getElementById('height').value;
-        profile.shotCue = document.getElementById('shotCue').value;
-        profile.shotSpeed = Number(document.getElementById('shotSpeed').value);
-        profile.showMeter = document.getElementById('meterToggle').checked;
-        saveProfile();
-      });
-    });
-
+    ['pName','archetype','shotCue','shotSpeed','meterToggle'].forEach(id => $(id).addEventListener('change', () => {
+      profile.name = $('pName').value || 'RawRun_PG'; profile.archetype = $('archetype').value;
+      profile.shotCue = $('shotCue').value; profile.shotSpeed = Number($('shotSpeed').value);
+      profile.showMeter = $('meterToggle').checked; saveProfile();
+    }));
     function renderMatchLog() {
-      const container = document.getElementById('matchLog');
-      if (!profile.matches.length) {
-        container.innerHTML = '<p style="font-size:0.84rem;color:var(--muted);">No finished matches yet. Finish a game to log your first verified Match ID.</p>';
-        return;
-      }
-      container.innerHTML = '';
-      profile.matches.slice(0, 12).forEach(m => {
-        const div = document.createElement('div');
-        div.className = 'log-item';
-        div.innerHTML = `
-          <div>
-            <strong>${m.modeLabel}</strong> • ${m.score} (${m.result})<br/>
-            <span style="color:var(--muted);font-size:0.76rem;">ID: ${m.id} • ${m.time}</span>
-          </div>
-          <button class="btn danger" onclick="alert('Dispute submitted for Match ${m.id}. Zero auto-ban applied.')">Dispute</button>
-        `;
-        container.appendChild(div);
+      $('matchLog').replaceChildren();
+      if (!profile.matches.length) { $('matchLog').textContent = 'No finished matches yet.'; return; }
+      profile.matches.slice(0,12).forEach(match => {
+        const item = document.createElement('div'); item.className = 'log-item';
+        item.textContent = `${match.mode} • ${match.score} (${match.result}) • ID: ${match.id} • ${match.time}`;
+        $('matchLog').append(item);
       });
     }
-
-    document.getElementById('clearSaveBtn').addEventListener('click', () => {
-      if (confirm('Reset your local NBA Raw Run build, XP, and match log?')) {
-        profile = structuredClone(defaultProfile);
-        saveProfile();
-        renderMatchLog();
-        showMsg('Local profile reset.');
-      }
+    $('clearSaveBtn').addEventListener('click', () => {
+      if (!confirm('Reset your local NBA Raw Run 3D profile?')) return;
+      profile = { ...initialProfile, stats:{...initialProfile.stats}, matches:[] };
+      saveProfile(); renderMatchLog(); showMsg('Local save reset.');
     });
 
-    // ---------- DISCONNECT GRACE SIMULATOR ----------
-    let pausedForGrace = false;
-    let graceTimer = null;
-    let graceSeconds = 60;
-
-    document.getElementById('simDropBtn').addEventListener('click', () => {
+    let pausedForGrace = false, graceTimer = null, graceSeconds = 60;
+    $('simDropBtn').addEventListener('click', () => {
       if (pausedForGrace) return;
-      pausedForGrace = true;
-      graceSeconds = 60;
-      document.getElementById('graceTime').textContent = graceSeconds;
-      document.getElementById('graceBanner').classList.add('show');
+      pausedForGrace = true; graceSeconds = 60; $('graceTime').textContent = graceSeconds; $('graceBanner').classList.add('show');
       graceTimer = setInterval(() => {
-        graceSeconds--;
-        document.getElementById('graceTime').textContent = graceSeconds;
-        if (graceSeconds <= 0) {
-          clearInterval(graceTimer);
-          pausedForGrace = false;
-          document.getElementById('graceBanner').classList.remove('show');
-          showMsg('Grace window ended — no ban issued.');
-        }
+        $('graceTime').textContent = --graceSeconds;
+        if (graceSeconds <= 0) { clearInterval(graceTimer); pausedForGrace = false; $('graceBanner').classList.remove('show'); showMsg('Grace window ended — no ban issued.'); }
       }, 1000);
     });
+    $('reconnectBtn').addEventListener('click', () => { clearInterval(graceTimer); pausedForGrace = false; $('graceBanner').classList.remove('show'); showMsg('Reconnected seamlessly! Zero penalty.'); });
 
-    document.getElementById('reconnectBtn').addEventListener('click', () => {
-      clearInterval(graceTimer);
-      pausedForGrace = false;
-      document.getElementById('graceBanner').classList.remove('show');
-      showMsg('Reconnected seamlessly! Zero penalty.');
-    });
-
-    // ---------- GAME ENGINE ----------
-    const canvas = document.getElementById('court');
-    const ctx = canvas.getContext('2d');
-    const W = canvas.width;
-    const H = canvas.height;
-    const keys = {};
-    const POSITIONS = ['PG', 'SG', 'SF', 'PF', 'C'];
-
-    let mode = 'half1v1';
-    let game = {
-      pScore: 0,
-      cScore: 0,
-      possession: 'home',
-      shotClock: 24,
-      clockTick: 0,
-      targetScore: 11,
-      gameOver: false
-    };
-
-    let homeTeam = [];
-    let awayTeam = [];
-    let controlledIdx = 0;
-
-    const ball = {
-      x: W / 2, y: H / 2,
-      carrierTeam: 'home',
-      carrierIdx: 0,
-      flying: false,
-      passMode: false,
-      startX: 0, startY: 0,
-      targetX: 0, targetY: 0,
-      targetTeam: 'home',
-      targetIdx: 0,
-      t: 0,
-      success: false,
-      points: 2
-    };
-
-    let shooting = { active: false, meter: 0, dir: 1 };
-    let greenFlash = 0;
-
-    function showMsg(msg) {
-      document.getElementById('status').textContent = msg;
+    const wrap = $('viewportWrap'), scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x0b1019); scene.fog = new THREE.Fog(0x0b1019,55,130);
+    const camera = new THREE.PerspectiveCamera(56, wrap.clientWidth / wrap.clientHeight, .1, 200);
+    const renderer = new THREE.WebGLRenderer({antialias:true});
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap; wrap.append(renderer.domElement);
+    function resizeRenderer() {
+      const w = wrap.clientWidth, h = wrap.clientHeight;
+      if (!w || !h) return;
+      camera.aspect = w / h; camera.updateProjectionMatrix(); renderer.setSize(w,h);
     }
-
-    function modeName() {
-      return mode === 'half1v1' ? '1v1 Half-Court' : mode === 'full1v1' ? 'Full Court 1v1' : '5v5 Rec';
+    window.addEventListener('resize', resizeRenderer);
+    scene.add(new THREE.AmbientLight(0xffffff,.65));
+    const light = new THREE.SpotLight(0xffffff,2.3); light.position.set(0,34,14); light.castShadow = true; scene.add(light);
+    const fill = new THREE.DirectionalLight(0x93c5fd,.65); fill.position.set(-18,22,-20); scene.add(fill);
+    const courtW=30, courtL=56;
+    const floor = new THREE.Mesh(new THREE.PlaneGeometry(courtW,courtL),new THREE.MeshStandardMaterial({color:0xc58c4d,roughness:.42}));
+    floor.rotation.x=-Math.PI/2; floor.receiveShadow=true; scene.add(floor);
+    const lineMat = new THREE.MeshBasicMaterial({color:0xffffff,side:THREE.DoubleSide});
+    function flatLine(w,l,x,z) { const mesh=new THREE.Mesh(new THREE.PlaneGeometry(w,l),lineMat); mesh.rotation.x=-Math.PI/2; mesh.position.set(x,.025,z); scene.add(mesh); }
+    flatLine(courtW,.16,0,0); flatLine(.16,courtL,0,0); flatLine(courtW,.16,0,-28); flatLine(courtW,.16,0,28);
+    for (const z of [-22,22]) {
+      const paint=new THREE.Mesh(new THREE.PlaneGeometry(10,12),new THREE.MeshBasicMaterial({color:z<0?0x9a3412:0x1e3a8a,side:THREE.DoubleSide}));
+      paint.rotation.x=-Math.PI/2; paint.position.set(0,.018,z); scene.add(paint);
+      const arc=new THREE.Mesh(new THREE.RingGeometry(13.6,13.8,48,1,0,Math.PI),lineMat);
+      arc.rotation.x=-Math.PI/2; arc.position.set(0,.03,z<0?-24:24); scene.add(arc);
     }
+    function makeHoop(z,dir) {
+      const pole=new THREE.Mesh(new THREE.CylinderGeometry(.28,.35,10,10),new THREE.MeshStandardMaterial({color:0x1f2937}));
+      pole.position.set(0,5,z+dir*2.2); scene.add(pole);
+      const board=new THREE.Mesh(new THREE.BoxGeometry(6,3.6,.22),new THREE.MeshStandardMaterial({color:0xffffff,transparent:true,opacity:.72}));
+      board.position.set(0,10,z); scene.add(board);
+      const rim=new THREE.Mesh(new THREE.TorusGeometry(.88,.09,10,24),new THREE.MeshStandardMaterial({color:0xef4444}));
+      rim.rotation.x=Math.PI/2; rim.position.set(0,9.1,z-dir*1.15); scene.add(rim);
+      return new THREE.Vector3(0,9.1,z-dir*1.15);
+    }
+    const northHoop=makeHoop(-25.5,-1), southHoop=makeHoop(25.5,1);
+    function makePlayer(color) {
+      const group=new THREE.Group(), skin=new THREE.MeshStandardMaterial({color:0xd6a37a});
+      const body=new THREE.Mesh(new THREE.BoxGeometry(1.3,1.9,.75),new THREE.MeshStandardMaterial({color,roughness:.5}));
+      body.position.y=2.65; group.add(body);
+      const head=new THREE.Mesh(new THREE.SphereGeometry(.5,16,16),skin); head.position.y=4.15; group.add(head);
+      const legMat=new THREE.MeshStandardMaterial({color:0x111827}), legs=[];
+      for (const x of [-.36,.36]) { const leg=new THREE.Mesh(new THREE.CylinderGeometry(.22,.18,1.75,10),legMat); leg.position.set(x,.9,0); group.add(leg); legs.push(leg); }
+      const arms=[];
+      for (const x of [-.88,.88]) { const arm=new THREE.Mesh(new THREE.CylinderGeometry(.16,.14,1.5,8),skin); arm.position.set(x,2.7,0); group.add(arm); arms.push(arm); }
+      const ring=new THREE.Mesh(new THREE.RingGeometry(1.15,1.48,28),new THREE.MeshBasicMaterial({color:0x22c55e,side:THREE.DoubleSide}));
+      ring.rotation.x=-Math.PI/2; ring.position.y=.05; ring.visible=false; group.add(ring);
+      group.traverse(obj=>{ if(obj.isMesh) obj.castShadow=true; }); scene.add(group);
+      return {mesh:group,legs,arms,ring,stun:0,cd:0,anim:0,aiTimer:90};
+    }
+    const ballMesh=new THREE.Mesh(new THREE.SphereGeometry(.45,20,20),new THREE.MeshStandardMaterial({color:0xea580c,roughness:.45}));
+    ballMesh.castShadow=true; scene.add(ballMesh);
 
+    let mode='half1v1', game={pScore:0,cScore:0,possession:'home',shotClock:24,clockTick:0,targetScore:11,gameOver:false};
+    let homeTeam=[],awayTeam=[],controlledIdx=0,shooting={active:false,meter:0,dir:1};
+    const keys={}, ball={carrierTeam:'home',carrierIdx:0,flying:false,passMode:false,start:new THREE.Vector3(),target:new THREE.Vector3(),targetTeam:'home',targetIdx:0,t:0,success:false,points:2};
     function updateHUD() {
-      document.getElementById('pScore').textContent = game.pScore;
-      document.getElementById('cScore').textContent = game.cScore;
-      document.getElementById('xpDisplay').textContent = profile.xp;
-      document.getElementById('poss').textContent = game.possession === 'home' ? 'HOME' : 'AWAY';
-      document.getElementById('shotClock').textContent = Math.max(0, Math.ceil(game.shotClock));
+      $('pScore').textContent=game.pScore; $('cScore').textContent=game.cScore;
+      $('xpDisplay').textContent=profile.xp; $('poss').textContent=game.possession.toUpperCase();
+      $('shotClock').textContent=Math.max(0,Math.ceil(game.shotClock));
     }
-
-    function recordMatch(won) {
-      const id = 'RR-' + Math.floor(100000 + Math.random() * 900000);
-      profile.matches.unshift({
-        id,
-        modeLabel: modeName(),
-        score: `${game.pScore}-${game.cScore}`,
-        result: won ? 'WIN' : 'LOSS',
-        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-      });
-      profile.xp += won ? 75 : 30;
-      saveProfile();
+    function setPossession(team,idx=0) {
+      game.possession=team; game.shotClock=24; ball.flying=false; ball.passMode=false;
+      ball.carrierTeam=team; ball.carrierIdx=idx; if(team==='home') controlledIdx=idx;
+      const carrier=(team==='home'?homeTeam:awayTeam)[idx];
+      if(carrier)carrier.aiTimer=85+Math.random()*55;
+      shooting.active=false; $('meterBox').classList.remove('show'); updateHUD();
     }
-
-    function getHoops() {
-      if (mode === 'half1v1') {
-        return {
-          homeTarget: { x: W / 2, y: 74, r: 16 },
-          awayTarget: { x: W / 2, y: 74, r: 16 }
-        };
-      }
-      return {
-        homeTarget: { x: W - 66, y: H / 2, r: 15 },
-        awayTarget: { x: 66, y: H / 2, r: 15 }
-      };
-    }
-
-    function getUserSpeed() {
-      return 3.4 + (profile.stats.speed - 70) * 0.04;
-    }
-
+    function clearTeams() { [...homeTeam,...awayTeam].forEach(p=>scene.remove(p.mesh)); homeTeam=[]; awayTeam=[]; }
     function spawnTeams() {
-      homeTeam = [];
-      awayTeam = [];
-      controlledIdx = 0;
-      const spd = getUserSpeed();
-
-      if (mode === 'half1v1') {
-        homeTeam.push({ x: W / 2, y: 400, r: 17, speed: spd, role: 'PG', stun: 0, cd: 0, anim: 0, aiTimer: 90 });
-        awayTeam.push({ x: W / 2, y: 260, r: 17, speed: 3.15, role: 'PG', stun: 0, cd: 0, anim: 0, aiTimer: 90 });
-        game.targetScore = 11;
-      } else if (mode === 'full1v1') {
-        homeTeam.push({ x: 240, y: H / 2, r: 16, speed: spd + 0.15, role: 'PG', stun: 0, cd: 0, anim: 0, aiTimer: 90 });
-        awayTeam.push({ x: W - 240, y: H / 2, r: 16, speed: 3.4, role: 'PG', stun: 0, cd: 0, anim: 0, aiTimer: 90 });
-        game.targetScore = 15;
+      clearTeams(); controlledIdx=0;
+      const speed=.19+(profile.stats.speed-70)*.0025;
+      if(mode==='rec5v5') {
+        const hs=[[0,12],[-8,5],[8,5],[-6,-12],[6,-12]], as=[[0,-12],[-8,-5],[8,-5],[-6,12],[6,12]];
+        hs.forEach(([x,z],i)=>homeTeam.push({...makePlayer(0xf97316),x,z,speed:i===0?speed:.16}));
+        as.forEach(([x,z],i)=>awayTeam.push({...makePlayer(0x2563eb),x,z,speed:.14}));
+        game.targetScore=21;
       } else {
-        const hSpots = [[260, H / 2], [380, 120], [380, H - 120], [660, 150], [660, H - 150]];
-        const aSpots = [[W - 260, H / 2], [W - 380, 120], [W - 380, H - 120], [W - 660, 150], [W - 660, H - 150]];
-        for (let i = 0; i < 5; i++) {
-          homeTeam.push({ x: hSpots[i][0], y: hSpots[i][1], r: 15, speed: i === 0 ? spd : 3.45, role: POSITIONS[i], stun: 0, cd: 0, anim: 0, aiTimer: 85 });
-          awayTeam.push({ x: aSpots[i][0], y: aSpots[i][1], r: 15, speed: i === 0 ? 3.55 : 3.05, role: POSITIONS[i], stun: 0, cd: 0, anim: 0, aiTimer: 85 });
-        }
-        game.targetScore = 21;
+        homeTeam.push({...makePlayer(0xf97316),x:0,z:mode==='half1v1'?-4:12,speed});
+        awayTeam.push({...makePlayer(0x2563eb),x:0,z:mode==='half1v1'?-11:-12,speed:.15});
+        game.targetScore=mode==='half1v1'?11:15;
       }
-      assignPossession('home', 0);
+      game.clockTick=0; setPossession('home',0);
     }
-
-    function assignPossession(team, idx = 0) {
-      game.possession = team;
-      game.shotClock = 24;
-      ball.flying = false;
-      ball.passMode = false;
-      ball.carrierTeam = team;
-      ball.carrierIdx = idx;
-      if (team === 'home') controlledIdx = idx;
-      shooting.active = false;
-      shooting.meter = 0;
-      const carrier = team === 'home' ? homeTeam[idx] : awayTeam[idx];
-      if (carrier) carrier.aiTimer = 85 + Math.random() * 55;
-      updateHUD();
+    function startShot(team,idx,quality) {
+      if(ball.flying||game.gameOver)return;
+      const shooter=team==='home'?homeTeam[idx]:awayTeam[idx]; if(!shooter)return;
+      const hoop=team==='home'||mode==='half1v1'?northHoop:southHoop;
+      ball.flying=true; ball.passMode=false; ball.t=0; ball.start.set(shooter.x,4.2,shooter.z);
+      ball.points=Math.hypot(shooter.x-hoop.x,shooter.z-hoop.z)>13.7?3:2;
+      const bonus=team==='home'?(profile.stats.threePt-75)*.008:0;
+      ball.success=Math.random()<Math.max(.1,Math.min(.97,quality+bonus));
+      ball.target.copy(hoop); if(!ball.success) ball.target.x+=(Math.random()<.5?-1.4:1.4);
+      ball.targetTeam=team;
     }
-
-    function isThree(x, y, targetHoop) {
-      return Math.hypot(x - targetHoop.x, y - targetHoop.y) > (mode === 'half1v1' ? 235 : 225);
-    }
-
-    function startShot(team, idx, releaseQuality) {
-      if (ball.flying || game.gameOver) return;
-      const shooter = team === 'home' ? homeTeam[idx] : awayTeam[idx];
-      const hoop = team === 'home' ? getHoops().homeTarget : getHoops().awayTarget;
-
-      ball.flying = true;
-      ball.passMode = false;
-      ball.t = 0;
-      ball.startX = shooter.x;
-      ball.startY = shooter.y;
-      ball.points = isThree(shooter.x, shooter.y, hoop) ? 3 : 2;
-
-      const defenders = team === 'home' ? awayTeam : homeTeam;
-      let closestDef = 999;
-      for (const d of defenders) {
-        const dist = Math.hypot(d.x - shooter.x, d.y - shooter.y);
-        if (dist < closestDef && d.stun <= 0) closestDef = dist;
-      }
-      const contested = closestDef < 52;
-      const ratingBonus = team === 'home' ? (profile.stats.threePt - 75) * 0.008 : 0;
-      let chance = releaseQuality + ratingBonus - (contested ? 0.24 : 0);
-      ball.success = Math.random() < Math.max(0.08, Math.min(0.98, chance));
-      ball.targetX = ball.success ? hoop.x : hoop.x + (team === 'home' ? -22 : 22);
-      ball.targetY = ball.success ? hoop.y : hoop.y + 18;
-      ball.targetTeam = team;
-    }
-
-    function passToOpenTeammate() {
-      if (mode !== 'rec5v5' || game.possession !== 'home' || ball.flying) return;
-      const current = homeTeam[ball.carrierIdx];
-      let bestIdx = -1, bestDist = 9999;
-      for (let i = 0; i < homeTeam.length; i++) {
-        if (i === ball.carrierIdx) continue;
-        const d = Math.hypot(homeTeam[i].x - current.x, homeTeam[i].y - current.y);
-        if (d < bestDist) { bestDist = d; bestIdx = i; }
-      }
-      if (bestIdx >= 0) {
-        ball.flying = true;
-        ball.passMode = true;
-        ball.t = 0;
-        ball.startX = current.x;
-        ball.startY = current.y;
-        ball.targetTeam = 'home';
-        ball.targetIdx = bestIdx;
-        showMsg(`Pass to ${homeTeam[bestIdx].role}!`);
+    function beginShot() {
+      if(game.possession!=='home'||ball.carrierIdx!==controlledIdx||ball.flying||shooting.active)return;
+      shooting={active:true,meter:0,dir:1};
+      if(profile.showMeter) {
+        const cue=profile.shotCue==='jump'?56:profile.shotCue==='push'?70:80;
+        $('meterZone').style.left=cue+'%'; $('meterZone').style.width='16%'; $('meterBox').classList.add('show');
       }
     }
-
-    function resetGame() {
-      game.pScore = 0;
-      game.cScore = 0;
-      game.gameOver = false;
-      spawnTeams();
-      showMsg(`New ${modeName()} game! First to ${game.targetScore}.`);
-      updateHUD();
+    function releaseShot() {
+      if(!shooting.active)return;
+      shooting.active=false; $('meterBox').classList.remove('show');
+      const target=profile.shotCue==='jump'?.64:profile.shotCue==='push'?.78:.88;
+      const diff=Math.abs(shooting.meter-target), quality=diff<.095?.96:diff<.18?.66:.2;
+      showMsg(quality===.96?'GREEN RELEASE!':quality===.66?'Slightly off release':'Bad release');
+      startShot('home',controlledIdx,quality);
     }
-
-    document.querySelectorAll('.mode-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        mode = btn.dataset.mode;
-        resetGame();
-      });
+    function passBall() {
+      if(mode!=='rec5v5'||game.possession!=='home'||ball.flying)return;
+      const cur=homeTeam[ball.carrierIdx]; let target=-1,best=Infinity;
+      homeTeam.forEach((p,i)=>{if(i===ball.carrierIdx)return;const d=Math.hypot(p.x-cur.x,p.z-cur.z);if(d<best){best=d;target=i;}});
+      if(target<0)return;
+      ball.flying=true; ball.passMode=true; ball.t=0; ball.start.set(cur.x,2.8,cur.z); ball.targetTeam='home'; ball.targetIdx=target;
+      showMsg(`Pass to teammate!`);
+    }
+    function crossover(u) {
+      if(game.possession!=='home'||ball.carrierIdx!==controlledIdx||ball.flying||u.cd>0)return;
+      u.cd=48;u.anim=16;
+      awayTeam.forEach(d=>{if(Math.hypot(u.x-d.x,u.z-d.z)<6.5){d.stun=50;profile.xp+=15;saveProfile();showMsg('ANKLE BREAKER! +15 XP');}});
+    }
+    function steal(u) {
+      if(game.possession!=='away'||ball.flying)return;
+      const opp=awayTeam[ball.carrierIdx];
+      if(opp&&Math.hypot(u.x-opp.x,u.z-opp.z)<4&&Math.random()<.28+(profile.stats.defense-70)*.01) {
+        profile.xp+=25;saveProfile();showMsg('CLEAN STEAL! +25 XP');setPossession('home',controlledIdx);
+      } else if(mode==='rec5v5') { controlledIdx=(controlledIdx+1)%homeTeam.length; }
+    }
+    document.querySelectorAll('.mode-btn').forEach(btn=>btn.addEventListener('click',()=>{
+      document.querySelectorAll('.mode-btn').forEach(b=>b.classList.toggle('active',b===btn));
+      mode=btn.dataset.mode;game.pScore=0;game.cScore=0;game.gameOver=false;spawnTeams();showMsg(`New ${mode==='rec5v5'?'5v5 Rec':mode==='full1v1'?'Full Court 1v1':'1v1 Half-Court'} game!`);
+    }));
+    $('resetBtn').addEventListener('click',()=>{game.pScore=0;game.cScore=0;game.gameOver=false;spawnTeams();showMsg('New game!');});
+    window.addEventListener('keydown',e=>{
+      const k=e.key.toLowerCase(); if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(k))e.preventDefault(); keys[k]=true;
+      const u=homeTeam[controlledIdx];if(!u||game.gameOver||pausedForGrace)return;
+      if(k==='shift')crossover(u);if(k==='f')passBall();if(k==='e')steal(u);if(k===' ')beginShot();
     });
-    document.getElementById('resetBtn').addEventListener('click', resetGame);
-
-    window.addEventListener('keydown', e => {
-      const k = e.key.toLowerCase();
-      if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' '].includes(k)) e.preventDefault();
-      keys[k] = true;
-      if (game.gameOver || pausedForGrace) return;
-      const user = homeTeam[controlledIdx];
-      if (!user) return;
-
-      if (k === 'shift' && game.possession === 'home' && ball.carrierIdx === controlledIdx && !ball.flying && user.cd <= 0) {
-        user.cd = 50;
-        user.anim = 16;
-        const reach = 95 + (profile.stats.handles - 70) * 1.4;
-        for (const d of awayTeam) {
-          if (Math.hypot(user.x - d.x, user.y - d.y) < reach) {
-            d.stun = 50;
-            profile.xp += 15;
-            saveProfile();
-            showMsg('ANKLE BREAKER! +15 XP');
-            updateHUD();
-          }
-        }
-      }
-
-      if (k === 'f' && mode === 'rec5v5') passToOpenTeammate();
-
-      if (k === 'e') {
-        if (game.possession === 'away' && !ball.flying) {
-          const opp = awayTeam[ball.carrierIdx];
-          const stealChance = 0.28 + (profile.stats.defense - 70) * 0.01;
-          if (opp && Math.hypot(user.x - opp.x, user.y - opp.y) < 62 && Math.random() < stealChance) {
-            profile.xp += 25;
-            saveProfile();
-            showMsg('CLEAN STEAL! +25 XP');
-            assignPossession('home', controlledIdx);
-          } else if (mode === 'rec5v5') {
-            controlledIdx = (controlledIdx + 1) % homeTeam.length;
-            showMsg(`Switched to ${homeTeam[controlledIdx].role}`);
-          }
-        }
-      }
-
-      if (k === ' ' && game.possession === 'home' && ball.carrierIdx === controlledIdx && !ball.flying && !shooting.active) {
-        shooting.active = true;
-        shooting.meter = 0;
-        shooting.dir = 1;
-      }
-    });
-
-    window.addEventListener('keyup', e => {
-      const k = e.key.toLowerCase();
-      keys[k] = false;
-      if (k === ' ' && shooting.active) {
-        shooting.active = false;
-        const cueTarget = profile.shotCue === 'jump' ? 0.64 : profile.shotCue === 'push' ? 0.78 : 0.88;
-        const diff = Math.abs(shooting.meter - cueTarget);
-        const greenBoost = profile.showMeter ? 0 : 0.03; // reward meter-off players
-        let quality = 0.2;
-        if (diff < 0.085 + greenBoost) {
-          quality = 0.96;
-          greenFlash = 45;
-          showMsg('GREEN RELEASE!');
-        } else if (diff < 0.17) {
-          quality = 0.66;
-          showMsg('Slightly off release');
-        } else {
-          quality = 0.18;
-          showMsg('Bad release');
-        }
-        startShot('home', controlledIdx, quality);
-      }
-    });
-
-    // ---------- XBOX CONTROLLER (GAMEPAD API) ----------
-    let prevPad = { x: false, a: false, b: false, rb: false };
-
+    window.addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false;if(e.key===' ')releaseShot();});
+    let prevPad={x:false,a:false,b:false,rb:false};
     function pollGamepad() {
-      const pads = navigator.getGamepads ? navigator.getGamepads() : [];
-      const gp = pads[0];
-      if (!gp || game.gameOver || pausedForGrace) return;
-
-      const user = homeTeam[controlledIdx];
-      if (!user) return;
-
-      // Left Stick (with deadzone) for Movement
-      const deadzone = 0.2;
-      const ax = Math.abs(gp.axes[0]) > deadzone ? gp.axes[0] : 0;
-      const ay = Math.abs(gp.axes[1]) > deadzone ? gp.axes[1] : 0;
-      if (!shooting.active && (ax !== 0 || ay !== 0)) {
-        const burst = user.anim > 0 ? 1.85 : 1;
-        user.x += ax * user.speed * burst;
-        user.y += ay * user.speed * burst;
-        clampPlayer(user);
-      }
-
-      // Standard Xbox mapping: 0=A, 1=B, 2=X, 5=RB
-      const btnA = gp.buttons[0]?.pressed || false;
-      const btnB = gp.buttons[1]?.pressed || false;
-      const btnX = gp.buttons[2]?.pressed || false;
-      const btnRB = gp.buttons[5]?.pressed || false;
-
-      // Hold X to Shoot, Release X to Time Jumper
-      if (btnX && !prevPad.x && game.possession === 'home' && ball.carrierIdx === controlledIdx && !ball.flying) {
-        shooting.active = true;
-        shooting.meter = 0;
-        shooting.dir = 1;
-      } else if (!btnX && prevPad.x && shooting.active) {
-        shooting.active = false;
-        const cueTarget = profile.shotCue === 'jump' ? 0.64 : profile.shotCue === 'push' ? 0.78 : 0.88;
-        const diff = Math.abs(shooting.meter - cueTarget);
-        const greenBoost = profile.showMeter ? 0 : 0.03;
-        const quality = diff < 0.085 + greenBoost ? 0.96 : diff < 0.17 ? 0.66 : 0.18;
-        if (quality === 0.96) greenFlash = 45;
-        showMsg(quality === 0.96 ? 'GREEN RELEASE!' : quality === 0.66 ? 'Slightly off release' : 'Bad release');
-        startShot('home', controlledIdx, quality);
-      }
-
-      // A = Pass (5v5 Rec)
-      if (btnA && !prevPad.a && mode === 'rec5v5') passToOpenTeammate();
-
-      // RB = Freestyle Crossover (works great with your Elite Series 2 back paddle)
-      if (btnRB && !prevPad.rb && game.possession === 'home' && ball.carrierIdx === controlledIdx && !ball.flying && user.cd <= 0) {
-        user.cd = 50;
-        user.anim = 16;
-        const reach = 95 + (profile.stats.handles - 70) * 1.4;
-        for (const d of awayTeam) {
-          if (Math.hypot(user.x - d.x, user.y - d.y) < reach) {
-            d.stun = 50;
-            profile.xp += 15;
-            saveProfile();
-            showMsg('ANKLE BREAKER! +15 XP');
-            updateHUD();
-          }
-        }
-      }
-
-      // B = Steal / Switch Defender
-      if (btnB && !prevPad.b && game.possession === 'away' && !ball.flying) {
-        const opp = awayTeam[ball.carrierIdx];
-        const stealChance = 0.28 + (profile.stats.defense - 70) * 0.01;
-        if (opp && Math.hypot(user.x - opp.x, user.y - opp.y) < 62 && Math.random() < stealChance) {
-          profile.xp += 25;
-          saveProfile();
-          showMsg('CLEAN STEAL! +25 XP');
-          assignPossession('home', controlledIdx);
-        } else if (mode === 'rec5v5') {
-          controlledIdx = (controlledIdx + 1) % homeTeam.length;
-          showMsg(`Switched to ${homeTeam[controlledIdx].role}`);
-        }
-      }
-
-      prevPad = { x: btnX, a: btnA, b: btnB, rb: btnRB };
+      const gp=navigator.getGamepads?.()[0];if(!gp)return;
+      $('padBadge').textContent='Xbox Controller Connected • Zero Pay-to-Win';
+      if(game.gameOver||pausedForGrace)return;
+      const u=homeTeam[controlledIdx];if(!u)return;
+      const ax=Math.abs(gp.axes[0]||0)>.2?gp.axes[0]:0,az=Math.abs(gp.axes[1]||0)>.2?gp.axes[1]:0;
+      if(!shooting.active){u.x=THREE.MathUtils.clamp(u.x+ax*u.speed,-13.5,13.5);u.z=THREE.MathUtils.clamp(u.z+az*u.speed,-25,25);}
+      const a=!!gp.buttons[0]?.pressed,b=!!gp.buttons[1]?.pressed,x=!!gp.buttons[2]?.pressed,rb=!!gp.buttons[5]?.pressed;
+      if(x&&!prevPad.x)beginShot();else if(!x&&prevPad.x)releaseShot();
+      if(a&&!prevPad.a)passBall();if(b&&!prevPad.b)steal(u);if(rb&&!prevPad.rb)crossover(u);
+      prevPad={a,b,x,rb};
     }
-
-    function clampPlayer(p) {
-      p.x = Math.max(38, Math.min(W - 38, p.x));
-      p.y = Math.max(38, Math.min(H - 38, p.y));
-    }
-
-    function updateAI() {
-      const hoops = getHoops();
-      if (mode === 'rec5v5') {
-        for (let i = 0; i < homeTeam.length; i++) {
-          if (i === controlledIdx) continue;
-          const p = homeTeam[i];
-          if (p.stun > 0) p.stun--;
-          if (game.possession === 'home') {
-            const tx = hoops.homeTarget.x - (i < 2 ? 250 : i === 2 ? 190 : 120);
-            const ty = 90 + (i * (H - 180) / 4) + Math.sin(Date.now() * 0.002 + i) * 28;
-            p.x += (tx - p.x) * 0.032;
-            p.y += (ty - p.y) * 0.032;
+    function animate() {
+      requestAnimationFrame(animate);pollGamepad();
+      if(!game.gameOver&&!pausedForGrace) {
+        const u=homeTeam[controlledIdx];
+        if(u) {
+          if(u.cd>0)u.cd--;if(u.anim>0)u.anim--;
+          if(shooting.active) {
+            shooting.meter+=(.018+profile.shotSpeed*.004)*shooting.dir;
+            if(shooting.meter>=1){shooting.meter=1;shooting.dir=-1;}if(shooting.meter<=0){shooting.meter=0;shooting.dir=1;}
+            $('meterNeedle').style.left=(shooting.meter*97)+'%';
           } else {
-            const opp = awayTeam[i];
-            if (opp) {
-              p.x += ((opp.x - 32) - p.x) * 0.05;
-              p.y += (opp.y - p.y) * 0.05;
-            }
+            let dx=0,dz=0;if(keys.w||keys.arrowup)dz--;if(keys.s||keys.arrowdown)dz++;if(keys.a||keys.arrowleft)dx--;if(keys.d||keys.arrowright)dx++;
+            if(dx||dz){const len=Math.hypot(dx,dz),burst=u.anim>0?1.8:1;u.x=THREE.MathUtils.clamp(u.x+dx/len*u.speed*burst,-13.5,13.5);u.z=THREE.MathUtils.clamp(u.z+dz/len*u.speed*burst,-25,25);}
           }
-          clampPlayer(p);
         }
-      }
-
-      for (let i = 0; i < awayTeam.length; i++) {
-        const d = awayTeam[i];
-        if (d.stun > 0) { d.stun--; continue; }
-        if (game.possession === 'away') {
-          if (i === ball.carrierIdx && !ball.flying) {
-            const hoop = hoops.awayTarget;
-            const tx = mode === 'half1v1' ? W / 2 + Math.sin(Date.now() * 0.0022) * 140 : hoop.x + 170;
-            const ty = mode === 'half1v1' ? 245 + Math.cos(Date.now() * 0.0018) * 50 : hoop.y + Math.sin(Date.now() * 0.002) * 70;
-            d.x += (tx - d.x) * 0.034;
-            d.y += (ty - d.y) * 0.034;
-            d.aiTimer--;
-            if (d.aiTimer <= 0) startShot('away', i, 0.56);
+        awayTeam.forEach((d,i)=>{
+          if(d.stun>0){d.stun--;return;}
+          if(game.possession==='away'&&i===ball.carrierIdx&&!ball.flying) {
+            const hoop=mode==='half1v1'?-10:12;d.z+=(hoop-d.z)*.03;d.x+=(Math.sin(Date.now()*.002)*8-d.x)*.03;
+            if(--d.aiTimer<=0)startShot('away',i,.54);
           } else {
-            const tx = hoops.awayTarget.x + (i < 2 ? 260 : 140);
-            const ty = 95 + (i * (H - 190) / Math.max(1, awayTeam.length - 1));
-            d.x += (tx - d.x) * 0.03;
-            d.y += (ty - d.y) * 0.03;
+            const defender=homeTeam[Math.min(i,homeTeam.length-1)];if(defender){d.x+=(defender.x-d.x)*.04;d.z+=(defender.z-(mode==='half1v1'?4:-4)-d.z)*.04;}
           }
-        } else {
-          const opp = homeTeam[Math.min(i, homeTeam.length - 1)];
-          if (opp) {
-            const tx = mode === 'half1v1' ? opp.x : opp.x + 36;
-            const ty = mode === 'half1v1' ? Math.max(115, opp.y - 42) : opp.y;
-            d.x += (tx - d.x) * 0.052;
-            d.y += (ty - d.y) * 0.052;
-          }
-        }
-        clampPlayer(d);
-      }
-    }
-
-    function update() {
-      if (game.gameOver || pausedForGrace) return;
-      const user = homeTeam[controlledIdx];
-      if (user) {
-        if (user.cd > 0) user.cd--;
-        if (user.anim > 0) user.anim--;
-
-        if (shooting.active) {
-          const speedMult = 0.018 + profile.shotSpeed * 0.004;
-          shooting.meter += speedMult * shooting.dir;
-          if (shooting.meter >= 1) { shooting.meter = 1; shooting.dir = -1; }
-          if (shooting.meter <= 0) { shooting.meter = 0; shooting.dir = 1; }
-        } else {
-          let dx = 0, dy = 0;
-          if (keys['w'] || keys['arrowup']) dy -= 1;
-          if (keys['s'] || keys['arrowdown']) dy += 1;
-          if (keys['a'] || keys['arrowleft']) dx -= 1;
-          if (keys['d'] || keys['arrowright']) dx += 1;
-          const len = Math.hypot(dx, dy) || 1;
-          const burst = user.anim > 0 ? 1.85 : 1;
-          user.x += (dx / len) * user.speed * burst;
-          user.y += (dy / len) * user.speed * burst;
-          clampPlayer(user);
+        });
+        if(mode==='rec5v5')homeTeam.forEach((p,i)=>{if(i!==controlledIdx){p.x+=((i%2?-7:7)-p.x)*.03;p.z+=((game.possession==='home'?-10:8)+i*2-p.z)*.03;}});
+        if(!ball.flying&&++game.clockTick>=60) {
+          game.clockTick=0;game.shotClock--;
+          if(game.shotClock<=0){showMsg('Shot Clock Violation!');setPossession(game.possession==='home'?'away':'home',0);}updateHUD();
         }
       }
-
-      updateAI();
-
-      if (!ball.flying) {
-        game.clockTick++;
-        if (game.clockTick >= 60) {
-          game.clockTick = 0;
-          game.shotClock--;
-          if (game.shotClock <= 0) {
-            showMsg('Shot Clock Violation! Turnover.');
-            assignPossession(game.possession === 'home' ? 'away' : 'home', 0);
-          }
-          updateHUD();
-        }
-      }
-
-      if (!ball.flying) {
-        const carrier = ball.carrierTeam === 'home' ? homeTeam[ball.carrierIdx] : awayTeam[ball.carrierIdx];
-        if (carrier) {
-          ball.x = carrier.x + 13;
-          ball.y = carrier.y - 6 + Math.sin(Date.now() * 0.012) * 4;
-        }
-      } else {
-        ball.t += ball.passMode ? 0.065 : 0.03;
-        if (ball.passMode) {
-          const r = homeTeam[ball.targetIdx];
-          ball.x = ball.startX + (r.x - ball.startX) * ball.t;
-          ball.y = ball.startY + (r.y - ball.startY) * ball.t;
-          if (ball.t >= 1) assignPossession('home', ball.targetIdx);
-        } else {
-          const arc = Math.sin(ball.t * Math.PI) * 100;
-          ball.x = ball.startX + (ball.targetX - ball.startX) * ball.t;
-          ball.y = ball.startY + (ball.targetY - ball.startY) * ball.t - arc;
-          if (ball.t >= 1) {
-            ball.flying = false;
-            if (ball.success) {
-              if (ball.targetTeam === 'home') {
-                game.pScore += ball.points;
-                profile.xp += ball.points === 3 ? 40 : 25;
-                saveProfile();
-                showMsg(`HOME SWISH! +${ball.points} PTS`);
-                if (game.pScore >= game.targetScore) {
-                  game.gameOver = true;
-                  recordMatch(true);
-                  showMsg('HOME WINS! +75 XP & Match Logged.');
-                  updateHUD();
-                  return;
-                }
-                assignPossession('away', 0);
-              } else {
-                game.cScore += ball.points;
-                showMsg(`AWAY scores +${ball.points}`);
-                if (game.cScore >= game.targetScore) {
-                  game.gameOver = true;
-                  recordMatch(false);
-                  showMsg('AWAY WINS! +30 XP for finishing.');
-                  updateHUD();
-                  return;
-                }
-                assignPossession('home', 0);
-              }
-            } else {
-              showMsg('MISS! Turnover.');
-              assignPossession(ball.targetTeam === 'home' ? 'away' : 'home', 0);
-            }
-          }
-        }
-      }
-    }
-
-    function drawCourt() {
-      ctx.fillStyle = mode === 'rec5v5' ? '#b4773d' : '#c88a4b';
-      ctx.fillRect(0, 0, W, H);
-      ctx.strokeStyle = 'rgba(255,255,255,0.88)';
-      ctx.lineWidth = 3.5;
-      const hoops = getHoops();
-
-      if (mode === 'half1v1') {
-        ctx.fillStyle = '#9a3412';
-        ctx.fillRect(W / 2 - 105, 0, 210, 195);
-        ctx.strokeRect(W / 2 - 105, 0, 210, 195);
-        ctx.beginPath(); ctx.arc(W / 2, 195, 65, 0, Math.PI * 2); ctx.stroke();
-        ctx.beginPath(); ctx.arc(W / 2, 74, 235, 0.14 * Math.PI, 0.86 * Math.PI); ctx.stroke();
-        ctx.fillStyle = '#fff'; ctx.fillRect(W / 2 - 44, 44, 88, 8);
-        ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 5;
-        ctx.beginPath(); ctx.arc(hoops.homeTarget.x, hoops.homeTarget.y, hoops.homeTarget.r, 0, Math.PI * 2); ctx.stroke();
-      } else {
-        ctx.beginPath(); ctx.moveTo(W / 2, 0); ctx.lineTo(W / 2, H); ctx.stroke();
-        ctx.beginPath(); ctx.arc(W / 2, H / 2, 62, 0, Math.PI * 2); ctx.stroke();
-        ctx.fillStyle = '#1e3a8a'; ctx.fillRect(0, H / 2 - 80, 165, 160); ctx.strokeRect(0, H / 2 - 80, 165, 160);
-        ctx.fillStyle = '#9a3412'; ctx.fillRect(W - 165, H / 2 - 80, 165, 160); ctx.strokeRect(W - 165, H / 2 - 80, 165, 160);
-        ctx.beginPath(); ctx.arc(66, H / 2, 225, -Math.PI * 0.44, Math.PI * 0.44); ctx.stroke();
-        ctx.beginPath(); ctx.arc(W - 66, H / 2, 225, Math.PI * 0.56, Math.PI * 1.44); ctx.stroke();
-        ctx.fillStyle = '#fff'; ctx.fillRect(42, H / 2 - 36, 7, 72); ctx.fillRect(W - 49, H / 2 - 36, 7, 72);
-        ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 4.5;
-        ctx.beginPath(); ctx.arc(hoops.awayTarget.x, hoops.awayTarget.y, hoops.awayTarget.r, 0, Math.PI * 2); ctx.stroke();
-        ctx.beginPath(); ctx.arc(hoops.homeTarget.x, hoops.homeTarget.y, hoops.homeTarget.r, 0, Math.PI * 2); ctx.stroke();
-      }
-    }
-
-    function drawTeam(team, color, isHome) {
-      team.forEach((p, idx) => {
-        const isControlled = isHome && idx === controlledIdx;
-        const isShooting = isControlled && shooting.active;
-        const t = Date.now() * 0.01;
-
-        const lift = isShooting ? Math.sin(shooting.meter * Math.PI) * 26 : 0;
-        const crouch = isShooting && shooting.meter < 0.25 ? 4 : 0;
-        const sway = Math.sin(t + idx) * (p.anim > 0 ? 7 : 2.5);
-
-        ctx.fillStyle = 'rgba(0,0,0,0.32)';
-        ctx.beginPath();
-        ctx.ellipse(p.x, p.y + p.r + 4, p.r * 0.9, p.r * 0.42, 0, 0, Math.PI * 2);
-        ctx.fill();
-
-        if (isControlled) {
-          ctx.beginPath();
-          ctx.ellipse(p.x, p.y + p.r + 4, p.r + 8, (p.r + 8) * 0.45, 0, 0, Math.PI * 2);
-          ctx.strokeStyle = greenFlash > 0 ? '#4ade80' : '#22c55e';
-          ctx.lineWidth = greenFlash > 0 ? 5 : 3;
-          ctx.stroke();
-        }
-
-        if (p.anim > 0) {
-          ctx.fillStyle = 'rgba(249,115,22,0.28)';
-          ctx.beginPath();
-          ctx.arc(p.x - sway * 1.4, p.y - lift, p.r, 0, Math.PI * 2);
-          ctx.fill();
-        }
-
-        const stride = p.stun > 0 ? 0 : Math.sin(t * 1.4 + idx) * 6;
-        ctx.strokeStyle = '#111827';
-        ctx.lineWidth = 5;
-        ctx.lineCap = 'round';
-        ctx.beginPath();
-        ctx.moveTo(p.x - 6, p.y + 8 - lift + crouch);
-        ctx.lineTo(p.x - 8 - stride, p.y + p.r + 4 - lift * 0.6);
-        ctx.moveTo(p.x + 6, p.y + 8 - lift + crouch);
-        ctx.lineTo(p.x + 8 + stride, p.y + p.r + 4 - lift * 0.6);
-        ctx.stroke();
-
-        ctx.fillStyle = p.stun > 0 ? '#94a3b8' : color;
-        ctx.beginPath();
-        ctx.roundRect(p.x - 13, p.y - 12 - lift + crouch, 26, 26, 7);
-        ctx.fill();
-        ctx.strokeStyle = '#ffffff';
-        ctx.lineWidth = 2;
-        ctx.stroke();
-
-        ctx.fillStyle = '#d6a37a';
-        ctx.beginPath();
-        ctx.arc(p.x, p.y - 20 - lift + crouch, 10, 0, Math.PI * 2);
-        ctx.fill();
-
-        ctx.strokeStyle = '#d6a37a';
-        ctx.lineWidth = 5;
-        ctx.beginPath();
-        if (isShooting) {
-          const armReach = 18 + shooting.meter * 16;
-          ctx.moveTo(p.x - 11, p.y - 6 - lift + crouch);
-          ctx.lineTo(p.x - 4, p.y - armReach - lift);
-          ctx.moveTo(p.x + 11, p.y - 6 - lift + crouch);
-          ctx.lineTo(p.x + 5, p.y - armReach - lift);
-        } else {
-          ctx.moveTo(p.x - 12, p.y - 6 - lift);
-          ctx.lineTo(p.x - 18, p.y + 6 + sway * 0.5 - lift);
-          ctx.moveTo(p.x + 12, p.y - 6 - lift);
-          ctx.lineTo(p.x + 18, p.y + 6 - sway * 0.5 - lift);
-        }
-        ctx.stroke();
-
-        ctx.fillStyle = '#fff';
-        ctx.font = 'bold 10px system-ui';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText(p.role, p.x, p.y + 1 - lift + crouch);
-
-        if (isControlled) {
-          ctx.fillStyle = 'rgba(17,24,39,0.88)';
-          ctx.fillRect(p.x - 42, p.y + p.r + 12, 84, 15);
-          ctx.fillStyle = '#22c55e';
-          ctx.font = 'bold 10px system-ui';
-          ctx.fillText(profile.name.slice(0, 12), p.x, p.y + p.r + 20);
-        }
+      const t=Date.now()*.012;
+      [...homeTeam,...awayTeam].forEach((p,i)=>{
+        p.mesh.position.set(p.x,p.mesh===homeTeam[controlledIdx]?.mesh&&shooting.active?Math.sin(shooting.meter*Math.PI)*1.9:0,p.z);
+        p.ring.visible=homeTeam.includes(p)&&homeTeam[controlledIdx]===p;
+        const swing=p.stun>0?0:Math.sin(t+i)*.35;p.legs[0].rotation.x=swing;p.legs[1].rotation.x=-swing;
+        p.arms.forEach(arm=>arm.rotation.x=p===homeTeam[controlledIdx]&&shooting.active?-2.4:swing*.5);
       });
-      if (greenFlash > 0) greenFlash--;
-    }
-
-    function drawEntities() {
-      drawTeam(homeTeam, '#f97316', true);
-      drawTeam(awayTeam, '#2563eb', false);
-
-      if (shooting.active && profile.showMeter) {
-        const user = homeTeam[controlledIdx];
-        const mw = 84, mh = 12;
-        const mx = user.x - mw / 2;
-        const my = user.y - 34;
-        const cueStart = profile.shotCue === 'jump' ? 0.56 : profile.shotCue === 'push' ? 0.70 : 0.80;
-        ctx.fillStyle = '#111827'; ctx.fillRect(mx, my, mw, mh);
-        ctx.fillStyle = '#22c55e'; ctx.fillRect(mx + mw * cueStart, my, mw * 0.16, mh);
-        ctx.fillStyle = '#fff'; ctx.fillRect(mx + mw * shooting.meter - 2, my - 2, 4, mh + 4);
+      if(!ball.flying) {
+        const carrier=(ball.carrierTeam==='home'?homeTeam:awayTeam)[ball.carrierIdx];
+        if(carrier)ballMesh.position.set(carrier.x+1.05,.45+Math.abs(Math.sin(Date.now()*.009))*1.4,carrier.z-.5);
+      } else {
+        ball.t+=ball.passMode?.065:.03;
+        if(ball.passMode) {
+          const target=homeTeam[ball.targetIdx];if(target)ballMesh.position.lerpVectors(ball.start,new THREE.Vector3(target.x,2.5,target.z),Math.min(ball.t,1));
+          if(ball.t>=1)setPossession('home',ball.targetIdx);
+        } else {
+          ballMesh.position.lerpVectors(ball.start,ball.target,Math.min(ball.t,1));ballMesh.position.y+=Math.sin(ball.t*Math.PI)*8.5;
+          if(ball.t>=1) {
+            ball.flying=false;
+            if(ball.success) {
+              if(ball.targetTeam==='home') {
+                game.pScore+=ball.points;profile.xp+=ball.points===3?40:25;saveProfile();showMsg(`HOME SWISH! +${ball.points} PTS`);
+                if(game.pScore>=game.targetScore){finishGame(true);return;}setPossession('away',0);
+              } else {
+                game.cScore+=ball.points;showMsg(`AWAY scores +${ball.points}`);
+                if(game.cScore>=game.targetScore){finishGame(false);return;}setPossession('home',0);
+              }
+            } else {showMsg('MISS! Turnover.');setPossession(ball.targetTeam==='home'?'away':'home',0);}
+          }
+        }
       }
-
-      ctx.fillStyle = '#ea580c';
-      ctx.beginPath(); ctx.arc(ball.x, ball.y, 8.5, 0, Math.PI * 2); ctx.fill();
-      ctx.strokeStyle = '#111827'; ctx.lineWidth = 1.5; ctx.stroke();
+      const focus=homeTeam[controlledIdx]||{x:0,z:0};
+      camera.position.x+=(focus.x*.7-camera.position.x)*.08;camera.position.y+=(13.5-camera.position.y)*.08;
+      camera.position.z+=(focus.z+17.5-camera.position.z)*.08;camera.lookAt(focus.x*.5,2.8,focus.z-12);
+      renderer.render(scene,camera);
     }
-
-    function loop() {
-      pollGamepad();
-      update();
-      drawCourt();
-      drawEntities();
-      requestAnimationFrame(loop);
+    function finishGame(won) {
+      game.gameOver=true;profile.matches.unshift({id:'RR-'+Math.floor(100000+Math.random()*900000),mode,score:`${game.pScore}-${game.cScore}`,result:won?'WIN':'LOSS',time:new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})});
+      profile.xp+=won?75:30;saveProfile();showMsg(won?'HOME WINS! +75 XP':'AWAY WINS!');renderMatchLog();updateHUD();
     }
-
-    saveProfile();
-    spawnTeams();
-    updateHUD();
-    loop();
+    saveProfile();spawnTeams();updateHUD();resizeRenderer();renderBuilder();animate();
   </script>
 </body>
 </html>
