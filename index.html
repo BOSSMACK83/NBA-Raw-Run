@@ -576,6 +576,7 @@
     };
 
     let shooting = { active: false, meter: 0, dir: 1 };
+    let greenFlash = 0;
 
     function showMsg(msg) {
       document.getElementById('status').textContent = msg;
@@ -794,6 +795,7 @@
         let quality = 0.2;
         if (diff < 0.085 + greenBoost) {
           quality = 0.96;
+          greenFlash = 45;
           showMsg('GREEN RELEASE!');
         } else if (diff < 0.17) {
           quality = 0.66;
@@ -845,6 +847,7 @@
         const diff = Math.abs(shooting.meter - cueTarget);
         const greenBoost = profile.showMeter ? 0 : 0.03;
         const quality = diff < 0.085 + greenBoost ? 0.96 : diff < 0.17 ? 0.66 : 0.18;
+        if (quality === 0.96) greenFlash = 45;
         showMsg(quality === 0.96 ? 'GREEN RELEASE!' : quality === 0.66 ? 'Slightly off release' : 'Bad release');
         startShot('home', controlledIdx, quality);
       }
@@ -1072,17 +1075,90 @@
 
     function drawTeam(team, color, isHome) {
       team.forEach((p, idx) => {
-        ctx.fillStyle = p.stun > 0 ? '#94a3b8' : color;
-        ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
-        ctx.strokeStyle = isHome && idx === controlledIdx ? '#22c55e' : '#ffffff';
-        ctx.lineWidth = isHome && idx === controlledIdx ? 3.5 : 2;
+        const isControlled = isHome && idx === controlledIdx;
+        const isShooting = isControlled && shooting.active;
+        const t = Date.now() * 0.01;
+
+        const lift = isShooting ? Math.sin(shooting.meter * Math.PI) * 26 : 0;
+        const crouch = isShooting && shooting.meter < 0.25 ? 4 : 0;
+        const sway = Math.sin(t + idx) * (p.anim > 0 ? 7 : 2.5);
+
+        ctx.fillStyle = 'rgba(0,0,0,0.32)';
+        ctx.beginPath();
+        ctx.ellipse(p.x, p.y + p.r + 4, p.r * 0.9, p.r * 0.42, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        if (isControlled) {
+          ctx.beginPath();
+          ctx.ellipse(p.x, p.y + p.r + 4, p.r + 8, (p.r + 8) * 0.45, 0, 0, Math.PI * 2);
+          ctx.strokeStyle = greenFlash > 0 ? '#4ade80' : '#22c55e';
+          ctx.lineWidth = greenFlash > 0 ? 5 : 3;
+          ctx.stroke();
+        }
+
+        if (p.anim > 0) {
+          ctx.fillStyle = 'rgba(249,115,22,0.28)';
+          ctx.beginPath();
+          ctx.arc(p.x - sway * 1.4, p.y - lift, p.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        const stride = p.stun > 0 ? 0 : Math.sin(t * 1.4 + idx) * 6;
+        ctx.strokeStyle = '#111827';
+        ctx.lineWidth = 5;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(p.x - 6, p.y + 8 - lift + crouch);
+        ctx.lineTo(p.x - 8 - stride, p.y + p.r + 4 - lift * 0.6);
+        ctx.moveTo(p.x + 6, p.y + 8 - lift + crouch);
+        ctx.lineTo(p.x + 8 + stride, p.y + p.r + 4 - lift * 0.6);
         ctx.stroke();
+
+        ctx.fillStyle = p.stun > 0 ? '#94a3b8' : color;
+        ctx.beginPath();
+        ctx.roundRect(p.x - 13, p.y - 12 - lift + crouch, 26, 26, 7);
+        ctx.fill();
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        ctx.fillStyle = '#d6a37a';
+        ctx.beginPath();
+        ctx.arc(p.x, p.y - 20 - lift + crouch, 10, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.strokeStyle = '#d6a37a';
+        ctx.lineWidth = 5;
+        ctx.beginPath();
+        if (isShooting) {
+          const armReach = 18 + shooting.meter * 16;
+          ctx.moveTo(p.x - 11, p.y - 6 - lift + crouch);
+          ctx.lineTo(p.x - 4, p.y - armReach - lift);
+          ctx.moveTo(p.x + 11, p.y - 6 - lift + crouch);
+          ctx.lineTo(p.x + 5, p.y - armReach - lift);
+        } else {
+          ctx.moveTo(p.x - 12, p.y - 6 - lift);
+          ctx.lineTo(p.x - 18, p.y + 6 + sway * 0.5 - lift);
+          ctx.moveTo(p.x + 12, p.y - 6 - lift);
+          ctx.lineTo(p.x + 18, p.y + 6 - sway * 0.5 - lift);
+        }
+        ctx.stroke();
+
         ctx.fillStyle = '#fff';
         ctx.font = 'bold 10px system-ui';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillText(p.role, p.x, p.y);
+        ctx.fillText(p.role, p.x, p.y + 1 - lift + crouch);
+
+        if (isControlled) {
+          ctx.fillStyle = 'rgba(17,24,39,0.88)';
+          ctx.fillRect(p.x - 42, p.y + p.r + 12, 84, 15);
+          ctx.fillStyle = '#22c55e';
+          ctx.font = 'bold 10px system-ui';
+          ctx.fillText(profile.name.slice(0, 12), p.x, p.y + p.r + 20);
+        }
       });
+      if (greenFlash > 0) greenFlash--;
     }
 
     function drawEntities() {
